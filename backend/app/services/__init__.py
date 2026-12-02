@@ -22,6 +22,8 @@ from app.services.tower import TowerService
 from app.services.battery import BatteryService
 from app.services.panel import PanelService
 from app.services.commcheck import CommcheckService
+from app.services.todo import TodoService
+from app.services.vacancy import VacancyService, vacancy_service
 
 SERVICES: dict[str, BaseModuleService] = {
     "beacon": BeaconService(),
@@ -44,6 +46,12 @@ SERVICES: dict[str, BaseModuleService] = {
     "battery": BatteryService(),
     "panel": PanelService(),
     "commcheck": CommcheckService(),
+    # 空岗登记 / 空岗巡检补班受理单（主 key 为 vacancy，另挂两个常见别名）
+    "vacancy": vacancy_service,
+    "vacant": vacancy_service,
+    "vacancy-order": vacancy_service,
+    # 船员待办：实际占用时段的同步落点
+    "todo": TodoService(),
 }
 
 

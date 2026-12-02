@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.scenario_data import SCENARIO_SEED
+
 SEED_ROWS: dict[str, list[dict[str, Any]]] = {
     "beacon": [{'id': 1,
   'status': '草稿',
@@ -665,3 +667,11 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
   '负责人': '通信检查样例3',
   '附注': '通信检查样例3'}]
 }
+
+# S24 空岗补班演练：向船员档案/巡检排期追加场景人物与排期，
+# 并注册「空岗登记（vacancy）」「船员待办（todo）」两个业务模块。
+for _module, _rows in SCENARIO_SEED.items():
+    if _module in SEED_ROWS:
+        SEED_ROWS[_module].extend(_rows)
+    else:
+        SEED_ROWS[_module] = [dict(_row) for _row in _rows]

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+from typing import Any
 
 from app.seed import SEED_ROWS
 
@@ -29,6 +30,32 @@ class Store:
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
+
+    @contextmanager
+    def transaction(self):
+        """跨模块写事务：领域动作可在同一事务内读写多个模块并统一提交。"""
+        db = self.connect()
+        token = None
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            token = self.active.set((db, None, None))
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            if token is not None:
+                self.active.reset(token)
+            db.close()
+
+    @staticmethod
+    def save(db, module: str, records: list[dict[str, Any]]) -> None:
+        """在给定事务连接内把模块记录整体写回。"""
+        db.execute(
+            "UPDATE modules SET records=? WHERE name=?",
+            (json.dumps(records, ensure_ascii=False), module),
+        )
 
     @contextmanager
     def edit(self, module):
@@ -59,7 +86,9 @@ class Store:
         active = self.active.get()
         if active:
             db, current, records = active
-            return records if module == current else self.read(db, module)
+            if current is not None and module == current:
+                return records
+            return self.read(db, module)
         with closing(self.connect()) as db:
             return self.read(db, module)
 
